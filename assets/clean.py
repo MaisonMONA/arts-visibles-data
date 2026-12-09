@@ -1,5 +1,6 @@
 from collections import Counter
 from datetime import datetime
+import csv
 import json
 import os
 
@@ -232,8 +233,8 @@ print("- [x] Ajouter une propriété 'localisation_propre' à chaque institution
 
 
 
-new_file_artistes = "assets/artistes_propre.json"
-new_file_institutions = "assets/institutions_propre.json"
+new_file_artistes = "assets/clean/artistes_propre.json"
+new_file_institutions = "assets/clean/institutions_propre.json"
 
 with open(new_file_artistes, "w", encoding="utf8") as fh:
     fh.write(json.dumps(data_artistes, indent=2))
@@ -242,3 +243,63 @@ with open(new_file_institutions, "w", encoding="utf8") as fh:
     fh.write(json.dumps(data_institutions, indent=2))
 
 print("- [x] Exporter les données dans de nouveaux fichiers JSON")
+
+# def get_props_for_headers(data):
+#     props = []
+#     for item in data:
+#         for k in item.keys():
+#             props.append(k)
+#     props = [k for k in set(props)]
+#     return props
+
+# pour figer l'ordre, une fois qu'on a récupéré toutes les valeurs, je définis en dur quel va être l'ordre des colonnes
+# headers_artistes = get_props_for_headers(data_artistes)
+headers_artistes = ['artiste', 'nom', 'pseudonyme', 'generation', 'date_naissance', 'genre', 'occupations', 'genre_artistique', 'domaine_activite', 'residence', 'lieu_travail', 'naissance', 'groupe_ethnique', 'statut_droits_auteur', 'langue', 'membre_de', 'represente_par', 'collaborateur_creation', 'dossier_artiste_detenu_par', 'archives_conservees_par', 'collection_possedant_oeuvre', 'participant_a', 'distinction_recue', 'decrit_par_source', 'site_officiel', 'image', 'decennie_naissance', 'sexe_genre']
+
+#headers_institutions = get_props_for_headers(data_institutions)
+headers_institutions = ['institution', 'nom', 'date_fondation', 'classe', 'domaine_activite', 'domaine_interet', 'forme_juridique', 'catégorie_régionale', 'localisation_propre', 'localisation_administrative', 'lieu', 'coordonnees', 'siege', 'membre_de', 'participant_a', 'site_officiel', 'logo', 'image', 'prix', 'fondation']
+
+print("- [x] Définir headers pour les exports CSV")
+
+def merge_cells(data, headers):
+    for item in data:
+        for h in headers:
+        #for k, v in item.items():
+            v = item.get(h, None)
+            if not isinstance(v, list):
+                if v == None:
+                    v = ""
+                else:
+                    print("[not list]", k, v, sep=" ... ")
+            else:
+                if len(v) == 0:
+                    v = ""
+                elif len(v) == 1:
+                    v = v[0]
+                elif len(v) > 1:
+                    v = ";".join(v)
+                else:
+                    print(h, v, sep=" ... ")
+            item[h] = v
+    return data
+
+merged_artistes = merge_cells(data_artistes, headers_artistes)
+new_file_artistes_csv = "assets/clean/artistes_propre.csv"
+csv_file = open(new_file_artistes_csv, "w", encoding="utf8")
+cw = csv.writer(csv_file)
+cw.writerow(headers_artistes)
+for data in merged_artistes:
+    cw.writerow([data[h] for h in headers_artistes])
+csv_file.close()
+
+
+merged_institutions = merge_cells(data_institutions, headers_institutions)
+new_file_institutions_csv = "assets/clean/institutions_propre.csv"
+csv_file = open(new_file_institutions_csv, "w", encoding="utf8")
+cw = csv.writer(csv_file)
+cw.writerow(headers_institutions)
+for data in merged_institutions:
+    cw.writerow([data[h] for h in headers_institutions])
+csv_file.close()
+
+print("- [x] Exporter les données en CSV")
