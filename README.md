@@ -43,3 +43,16 @@ Les résultats des requêtes qui commencent par cette ligne
 ```
 
 peuvent être visualisés sur la carte interactive du WDQS.
+
+## Remarques sur la visualisation des données
+
+Les données utilisées dans Observable pour créer les visualisations sont dans les fichiers JSON dans [`assets/clean`](./assets/clean) (créés avec le [script de nettoyage](./assets/clean.py)).
+
+Liens vers les visualisations dans Observable :
+
+- Préparation finale des données
+  - artistes : https://old.observablehq.com/d/e3b372a21b3fcbf3
+  - institutions : https://old.observablehq.com/d/4f8b3bf788eb767b
+- Visualisations finales :
+  - artistes : https://old.observablehq.com/d/85c3e862fd3b7fa7
+  - institutions : https://old.observablehq.com/d/5b80cbbee581599a
